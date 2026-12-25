@@ -359,6 +359,44 @@ function renderQuestion(){
  const box=document.getElementById("answers");
  box.innerHTML="";
 
+ // Перемешиваем варианты ответов
+ const shuffledOptions=q[1]
+  .map((option,index)=>({
+   text:option,
+   originalIndex:index
+  }))
+  .sort(()=>Math.random()-0.5);
+
+ shuffledOptions.forEach((option,index)=>{
+  const button=document.createElement("button");
+  button.className="answer";
+  button.textContent=
+   `${String.fromCharCode(65+index)}. ${option.text}`;
+
+  button.onclick=()=>selectAnswer(option.originalIndex);
+
+  box.appendChild(button);
+ });
+
+ const next=document.getElementById("nextButton");
+ next.disabled=true;
+ next.textContent=currentQuestion===questions.length-1
+ ? "Завершить тест"
+ : "Далее";
+}
+ const q=questions[currentQuestion];
+
+ document.getElementById("counter").textContent=
+ `Вопрос ${currentQuestion+1} из ${questions.length}`;
+
+ document.getElementById("progressBar").style.width=
+ `${currentQuestion/questions.length*100}%`;
+
+ document.getElementById("question").textContent=q[0];
+
+ const box=document.getElementById("answers");
+ box.innerHTML="";
+
  q[1].forEach((option,index)=>{
   const button=document.createElement("button");
   button.className="answer";
