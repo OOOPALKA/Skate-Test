@@ -328,10 +328,12 @@ let currentLevel="beginner";
 let questions=[];
 let currentQuestion=0;
 let answers=[];
- let selectedAnswer = null;
+let selectedAnswer=null;
 
 function showScreen(id){
- document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll(".screen").forEach(s=>{
+  s.classList.remove("active");
+ });
  document.getElementById(id).classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -341,11 +343,15 @@ function startTest(level){
  questions=quizzes[level];
  currentQuestion=0;
  answers=[];
+ selectedAnswer=null;
+
  document.getElementById("levelLabel").textContent=levelNames[level];
  showScreen("quiz");
- function renderQuestion(){
- const q=questions[currentQuestion];
+ renderQuestion();
+}
 
+function renderQuestion(){
+ const q=questions[currentQuestion];
  selectedAnswer=null;
 
  document.getElementById("counter").textContent=
@@ -359,53 +365,16 @@ function startTest(level){
  const box=document.getElementById("answers");
  box.innerHTML="";
 
- const shuffledOptions=q[1]
-  .map((option,index)=>({
-   text:option,
-   originalIndex:index
-  }))
-  .sort(()=>Math.random()-0.5);
+ const shuffledOptions=q[1].map((option,index)=>({
+  text:option,
+  originalIndex:index
+ }));
 
- shuffledOptions.forEach((option,index)=>{
-  const button=document.createElement("button");
-  button.className="answer";
-  button.textContent=
-   `${String.fromCharCode(65+index)}. ${option.text}`;
-
-  button.onclick=()=>selectAnswer(option.originalIndex);
-
-  box.appendChild(button);
- });
-
- const next=document.getElementById("nextButton");
- next.disabled=true;
- next.textContent=currentQuestion===questions.length-1
- ? "Завершить тест"
- : "Далее";
+ for(let i=shuffledOptions.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [shuffledOptions[i],shuffledOptions[j]]=
+  [shuffledOptions[j],shuffledOptions[i]];
  }
-}
-
-function renderQuestion(){
- const q=questions[currentQuestion];
-
- document.getElementById("counter").textContent=
- `Вопрос ${currentQuestion+1} из ${questions.length}`;
-
- document.getElementById("progressBar").style.width=
- `${currentQuestion/questions.length*100}%`;
-
- document.getElementById("question").textContent=q[0];
-
- const box=document.getElementById("answers");
- box.innerHTML="";
-
- // Перемешиваем варианты ответов
- const shuffledOptions=q[1]
-  .map((option,index)=>({
-   text:option,
-   originalIndex:index
-  }))
-  .sort(()=>Math.random()-0.5);
 
  shuffledOptions.forEach((option,index)=>{
   const button=document.createElement("button");
@@ -413,6 +382,7 @@ function renderQuestion(){
   button.textContent=
    `${String.fromCharCode(65+index)}. ${option.text}`;
 
+  button.dataset.originalIndex=option.originalIndex;
   button.onclick=()=>selectAnswer(option.originalIndex);
 
   box.appendChild(button);
@@ -421,68 +391,27 @@ function renderQuestion(){
  const next=document.getElementById("nextButton");
  next.disabled=true;
  next.textContent=currentQuestion===questions.length-1
- ? "Завершить тест"
- : "Далее";
-}
- const q=questions[currentQuestion];
-
- document.getElementById("counter").textContent=
- `Вопрос ${currentQuestion+1} из ${questions.length}`;
-
- document.getElementById("progressBar").style.width=
- `${currentQuestion/questions.length*100}%`;
-
- document.getElementById("question").textContent=q[0];
-
- const box=document.getElementById("answers");
- box.innerHTML="";
-
- q[1].forEach((option,index)=>{
-  const button=document.createElement("button");
-  button.className="answer";
-  button.textContent=`${String.fromCharCode(65+index)}. ${option}`;
-  button.onclick=()=>selectAnswer(index);
-  box.appendChild(button);
- });
-
- const next=document.getElementById("nextButton");
- next.disabled=true;
- next.textContent=currentQuestion===questions.length-1
- ? "Завершить тест"
- : "Далее";
+  ? "Завершить тест"
+  : "Далее";
 }
 
 function selectAnswer(index){
  selectedAnswer=index;
 
- const q=questions[currentQuestion];
-
  document.querySelectorAll(".answer").forEach(button=>{
-  button.classList.remove("selected");
- });
-
- document.querySelectorAll(".answer").forEach(button=>{
-  const optionText=button.textContent.substring(3);
-
-  if(optionText===q[1][index]){
-   button.classList.add("selected");
-  }
- });
-
- document.getElementById("nextButton").disabled=false;
-}
- answers[currentQuestion]=index;
-
- document.querySelectorAll(".answer").forEach((button,i)=>{
-  button.classList.toggle("selected",i===index);
-  button.disabled=true;
+  button.classList.toggle(
+   "selected",
+   Number(button.dataset.originalIndex)===index
+  );
  });
 
  document.getElementById("nextButton").disabled=false;
 }
 
 function nextQuestion(){
- if(answers[currentQuestion]===undefined)return;
+ if(selectedAnswer===null)return;
+
+ answers[currentQuestion]=selectedAnswer;
 
  if(currentQuestion<questions.length-1){
   currentQuestion++;
@@ -493,7 +422,6 @@ function nextQuestion(){
 }
 
 function showResults(){
-
  const correct=questions.reduce(
   (sum,q,i)=>sum+(answers[i]===q[2]?1:0),0
  );
@@ -528,18 +456,15 @@ function showResults(){
 
  document.getElementById("rank").textContent=rank;
  document.getElementById("resultDescription").textContent=description;
-
  document.getElementById("resultTitle").textContent=
- levelNames[currentLevel]+" — результат";
+  levelNames[currentLevel]+" — результат";
 
  const review=document.getElementById("review");
  review.innerHTML="";
 
  questions.forEach((q,i)=>{
-
   const isCorrect=answers[i]===q[2];
   const item=document.createElement("div");
-
   item.className="review-item "+(isCorrect?"good":"bad");
 
   const heading=document.createElement("strong");
@@ -548,8 +473,7 @@ function showResults(){
 
   const your=document.createElement("p");
   your.textContent="Твой ответ: "+
-  (answers[i]===undefined?"Нет ответа":q[1][answers[i]]);
-
+   (answers[i]===undefined?"Нет ответа":q[1][answers[i]]);
   your.className=isCorrect?"correct":"wrong";
   item.appendChild(your);
 
@@ -564,10 +488,9 @@ function showResults(){
  });
 
  document.getElementById("progressBar").style.width="100%";
-
  showScreen("results");
-}
-
-</script>
+ }
+ 
+ </script>
 </body>
 </html>
