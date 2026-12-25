@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>SKATE TEST by 𝕯𝖗𝖊𝖈</title>
+<style>
+:root{--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--text:#f4f4f4;--muted:#a5a5a5;--accent:#ff6a00;--red:#ff6464;--green:#8ee58a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{width:min(900px,92%);margin:auto;padding:35px 0 25px}
+.brand{text-align:center;margin:10px 0 35px;font-size:clamp(27px,6vw,48px);font-weight:900;letter-spacing:1px}
+.brand span{display:block;color:var(--accent);font-size:.55em;letter-spacing:2px;margin-top:8px}
+.screen{display:none}
+.screen.active{display:block}
+.intro{text-align:center;color:var(--muted);line-height:1.6;margin:-15px auto 28px;max-width:620px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.level,.panel{background:var(--panel);border:1px solid #333;border-radius:17px;padding:22px}
+.level{cursor:pointer;transition:.2s;text-align:left;color:var(--text)}
+.level:hover,.level:focus{border-color:var(--accent);box-shadow:0 0 22px #ff6a0022;transform:translateY(-3px);outline:none}
+.level h2{margin:0 0 10px;font-size:20px}
+.level p{color:var(--muted);line-height:1.5;margin:0;font-size:14px}
+.level .num{color:var(--accent);font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:12px}
+.topline{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;margin-bottom:12px}
+.progress{height:7px;background:#333;border-radius:20px;overflow:hidden;margin-bottom:25px}
+.bar{height:100%;width:0;background:var(--accent);transition:width .25s}
+.question{font-size:clamp(22px,4vw,30px);line-height:1.25;margin:15px 0 24px}
+.answers{display:grid;gap:11px}
+.answer{background:var(--panel);border:1px solid #3a3a3a;border-radius:12px;padding:16px;text-align:left;color:var(--text);font-size:16px;cursor:pointer}
+.answer:hover{border-color:var(--accent)}
+.answer.selected{border-color:var(--accent);background:#292f17}
+.answer:disabled{cursor:default;opacity:1}
+.btn{border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:15px;cursor:pointer;background:var(--accent);color:#111}
+.btn.secondary{background:#303030;color:var(--text);border:1px solid #444}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.result-head{text-align:center}
+.ring{width:190px;height:190px;border-radius:50%;margin:20px auto;display:grid;place-items:center;background:conic-gradient(var(--accent) 0deg,#333 0deg);position:relative}
+.ring:before{content:"";position:absolute;inset:12px;background:var(--bg);border-radius:50%}
+.ring strong{position:relative;font-size:42px}
+.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+.stat{background:var(--panel);padding:13px 20px;border-radius:12px}
+.stat b{display:block;font-size:22px}
+.stat small{color:var(--muted)}
+.review{margin-top:30px}
+.review h2{font-size:22px}
+.review-item{background:var(--panel);border:1px solid #333;border-radius:12px;padding:16px;margin:10px 0;line-height:1.5}
+.review-item.good{border-left:4px solid var(--green)}
+.review-item.bad{border-left:4px solid var(--red)}
+.review-item p{margin:6px 0;color:var(--muted)}
+.review-item .correct{color:var(--green)}
+.review-item .wrong{color:var(--red)}
+footer{text-align:center;color:#777;font-size:13px;margin:42px 0 10px}
+footer a{color:var(--accent);text-decoration:none;margin:0 8px}
+@media(max-width:650px){
+.levels{grid-template-columns:1fr}
+.level{padding:18px}
+.wrap{padding-top:20px}
+.brand{margin-bottom:28px}
+.actions .btn{flex:1}
+.ring{width:165px;height:165px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="brand">
+SKATE TEST
+<span>by 𝕯𝖗𝖊𝖈</span>
+</header>
+
+<section id="home" class="screen active">
+<p class="intro">
+Проверь, насколько хорошо ты разбираешься в скейтбординге.
+Выбери уровень и ответь на 20 вопросов.
+</p>
+
+<div class="levels">
+
+<button class="level" onclick="startTest('beginner')">
+<div class="num">LEVEL 01</div>
+<h2>Новичок</h2>
+<p>Базовые знания о доске, деталях, трюках и катании.</p>
+</button>
+
+<button class="level" onclick="startTest('advanced')">
+<div class="num">LEVEL 02</div>
+<h2>Продвинутый</h2>
+<p>Техника, разновидности трюков и скейт-культура.</p>
+</button>
+
+<button class="level" onclick="startTest('pro')">
+<div class="num">LEVEL 03</div>
+<h2>Про-скейтер</h2>
+<p>Сложные вопросы для настоящих знатоков скейтбординга.</p>
+</button>
+
+</div>
+</section>
+
+<section id="quiz" class="screen">
+
+<div class="topline">
+<span id="levelLabel">Уровень</span>
+<span id="counter">Вопрос 1 из 20</span>
+</div>
+
+<div class="progress">
+<div id="progressBar" class="bar"></div>
+</div>
+
+<h1 id="question" class="question"></h1>
+
+<div id="answers" class="answers"></div>
+
+<div class="actions">
+<button id="nextButton" class="btn" onclick="nextQuestion()" disabled>
+Далее
+</button>
+</div>
+
+</section>
+
+<section id="results" class="screen">
+
+<div class="result-head">
+
+<div class="num">ТЕСТ ЗАВЕРШЁН</div>
+
+<h1 id="resultTitle">Твой результат</h1>
+
+<div id="resultRing" class="ring">
+<strong id="percent">0%</strong>
+</div>
+
+<h2 id="rank"></h2>
+
+<p id="resultDescription" class="intro"></p>
+
+<div class="stats">
+<div class="stat">
+<b id="correctCount">0</b>
+<small>Правильно</small>
+</div>
+
+<div class="stat">
+<b id="wrongCount">0</b>
+<small>Ошибок</small>
+</div>
+</div>
+
+</div>
+
+<div class="actions">
+<button class="btn secondary" onclick="startTest(currentLevel)">
+Пройти ещё раз
+</button>
+
+<button class="btn" onclick="showScreen('home')">
+Выбрать другой уровень
+</button>
+</div>
+
+<div class="review">
+<h2>Разбор ответов</h2>
+<div id="review"></div>
+</div>
+
+</section>
+
+<footer>
+SKATE TEST by 𝕯𝖗𝖊𝖈
+<br><br>
+<a href="https://instagram.com/YOUR_USERNAME" target="_blank" rel="noopener">Instagram</a>
+<a href="YOUR_DONATION_LINK" target="_blank" rel="noopener">Поддержать проект</a>
+</footer>
+
+</div>
+
+<script>
+
+const levelNames={
+beginner:"Новичок",
+advanced:"Продвинутый",
+pro:"Про-скейтер"
+};
+
+const quizzes={
+
+beginner:[
+
+["Как называется основная часть скейтборда?",["Дека","Подшипник","Подвеска","Шкурка"],0],
+
+["Для чего нужна наждачная шкурка на деке?",["Для торможения","Чтобы обувь лучше цеплялась за доску","Чтобы доска стала легче","Для защиты от воды"],1],
+
+["Как называется трюк с прыжком вместе с доской?",["Ollie","Manual","Powerslide","Carve"],0],
+
+["Какая деталь соединяет колёса с декой?",["Подшипник","Подвеска","Болт колеса","Шкурка"],1],
+
+["Сколько колёс обычно у скейтборда?",["Два","Три","Четыре","Шесть"],2],
+
+["Для чего нужны подшипники?",["Чтобы колёса вращались","Чтобы смягчать деку","Чтобы держать шкурку","Чтобы поворачивать деку"],0],
+
+["Как называется передняя часть доски?",["Tail","Nose","Rail","Truck"],1],
+
+["Как называется задняя часть доски?",["Nose","Grip","Tail","Kingpin"],2],
+
+["Что такое kickflip?",["Поворот доски на 180 градусов","Переворот доски вокруг продольной оси","Езда на двух колёсах","Прыжок с разворотом тела"],1],
+
+["Как называется езда на задних колёсах с приподнятой передней частью?",["Manual","Ollie","Shuvit","Slide"],0],
+
+["Как называется специальная обувь для скейтбординга?",["Бутсы","Скейт-кроссовки","Кеды для бега","Сандалии"],1],
+
+["Что обычно используют для защиты головы?",["Шлем","Наколенники","Перчатки","Налокотники"],0],
+
+["Что означает stance regular?",["Правая нога впереди","Левая нога впереди","Езда сидя","Езда без обуви"],1],
+
+["Что означает stance goofy?",["Левая нога впереди","Правая нога впереди","Обе ноги вместе","Езда на руках"],1],
+
+["Как называется трюк с поворотом доски на 180 градусов без переворота?",["Kickflip","Shuvit","Heelflip","Impossible"],1],
+
+["Что такое рампа?",["Тип колеса","Изогнутая конструкция для катания","Часть подвески","Защитная накладка"],1],
+
+["Как называется место для катания на скейте?",["Скейтпарк","Автодром","Теннисный корт","Бассейн"],0],
+
+["Что важно проверить перед катанием?",["Крепления и состояние доски","Цвет шнурков","Наличие наклеек","Громкость музыки"],0],
+
+["Что такое grip tape?",["Подшипник","Наждачное покрытие деки","Тип подвески","Материал колёс"],1],
+
+["Как безопаснее всего учиться новому трюку?",["Сразу пробовать на большой высоте","Начать с базовой техники и подходящего безопасного места","Кататься по мокрой поверхности","Не проверять доску"],1]
+
+],
+
+advanced:[
+
+["Какой трюк обычно выполняется щелчком хвоста и подведением передней ноги?",["Ollie","Manual","50-50 grind","Powerslide"],0],
+
+["В чём главное отличие heelflip от kickflip?",["Доска вращается в другую сторону под действием пятки","Тело обязательно вращается на 360°","Нужно ехать на двух колёсах","Доска не отрывается от земли"],0],
+
+["Что такое fakie?",["Езда в обычной стойке","Движение спиной вперёд относительно привычной стойки","Прыжок без доски","Скольжение на хвосте"],1],
+
+["Что означает switch stance?",["Катание в непривычной стойке","Езда без подвесок","Прыжок с места","Поворот на 90°"],0],
+
+["Что такое nollie?",["Щелчок носом доски для прыжка","Скольжение на подвесках","Езда на передних колёсах","Прыжок с разворотом на 540°"],0],
+
+["Что такое 50-50 grind?",["Скольжение обеими подвесками по грани","Скольжение только хвостом","Прыжок через препятствие","Переворот доски"],0],
+
+["Что называют pop shove-it?",["Поворот доски на 180° под ногами","Переворот доски на 360°","Прыжок с вращением тела на 180°","Скольжение на деке"],0],
+
+["Что такое boardslide?",["Скольжение серединой деки по препятствию","Скольжение на колёсах","Прыжок с носа","Поворот на месте"],0],
+
+["Для чего регулируют затяжку подвесок?",["Чтобы изменить ощущение поворота и устойчивость","Чтобы менять размер деки","Чтобы менять цвет колёс","Чтобы ускорить подшипники"],0],
+
+["Что обычно означает обозначение ABEC на подшипниках?",["Класс точности изготовления","Диаметр колеса","Жёсткость деки","Ширину подвески"],0],
+
+["Что такое carve?",["Плавная дугообразная траектория поворота","Прыжок с переворотом","Скольжение на грани","Остановка ногой"],0],
+
+["Что такое revert?",["Разворот доски и тела на колёсах","Прыжок с захватом деки","Скольжение на хвосте","Поворот доски в воздухе"],0],
+
+["Что такое tail stall?",["Фиксация доски на хвосте на препятствии","Езда на передних колёсах","Переворот доски","Прыжок через перила"],0],
+
+["Что означает backside в названии трюка?",["Вращение спиной к направлению поворота","Вращение лицом к направлению поворота","Прыжок без вращения","Скольжение на носу"],0],
+
+["Что означает frontside?",["Вращение лицом к направлению поворота","Вращение спиной к направлению поворота","Езда задом","Переворот доски"],0],
+
+["Что такое wheelbase?",["Расстояние между осями подвесок","Диаметр колёс","Длина шкурки","Высота хвоста"],0],
+
+["Как обычно измеряют диаметр скейт-колёс?",["В миллиметрах","В литрах","В килограммах","В градусах"],0],
+
+["Что обозначает durometer у колёс?",["Их твёрдость","Их ширину","Их цвет","Их вес доски"],0],
+
+["Что такое drop-in?",["Начало спуска с края рампы","Прыжок через перила","Скольжение на грани","Разворот на месте"],0],
+
+["Что помогает сохранить контроль при приземлении?",["Согнутые колени и устойчивое положение","Полностью прямые ноги","Закрытые глаза","Перенос всего веса на носки"],0]
+
+],
+
+pro:[
+
+["Как называется сложный трюк, в котором доска делает полный переворот вокруг продольной оси и вращение на 360°?",["360 flip","Ollie north","50-50","No comply"],0],
+
+["Что такое laser flip?",["Varial heelflip с вращением доски на 360°","Kickflip с вращением тела на 180°","Nollie shove-it на 180°","Heelflip без щелчка"],0],
+
+["Что такое hardflip?",["Фронтальный shove-it с kickflip-переворотом","Backside 360 без переворота","Heelflip с вращением на 360°","Обычный ollie"],0],
+
+["Что такое inward heelflip?",["Backside shove-it вместе с heelflip","Frontside shove-it вместе с kickflip","Kickflip без вращения","Nollie на 180°"],0],
+
+["Что такое bigspin?",["Поворот доски на 360° и тела на 180°","Поворот доски на 180° без вращения тела","Переворот доски на 360°","Прыжок с захватом доски"],0],
+
+["Что такое impossible?",["Доска оборачивается вокруг задней ноги","Доска делает обычный kickflip","Скольжение двумя подвесками","Прыжок без щелчка"],0],
+
+["Что означает caballerial?",["Fakie-ollie с вращением тела на 360°","Nollie с kickflip","Manual на 180°","Boardslide с разворотом"],0],
+
+["Что такое pressure flip?",["Переворот доски, создаваемый давлением ноги, а не обычным щелчком","Обычный kickflip с большей высоты","Скольжение на подвеске","Прыжок с захватом"],0],
+
+["Что такое darkslide?",["Скольжение на перевёрнутой деке","Скольжение на хвосте","Скольжение на колёсах","Прыжок с разворотом"],0],
+
+["Что такое blunt slide?",["Скольжение хвостом по препятствию с характерным положением доски","Скольжение обеими подвесками","Езда на передних колёсах","Прыжок с вращением"],0],
+
+["Что такое crooked grind?",["Скольжение передней подвеской под углом","Скольжение задней подвеской прямо","Скольжение серединой деки","Скольжение хвостом"],0],
+
+["Что такое smith grind?",["Скольжение задней подвеской с передней частью доски над препятствием","Скольжение передней подвеской с хвостом над препятствием","Скольжение серединой деки","Скольжение на колёсах"],0],
+
+["Что такое feeble grind?",["Скольжение задней подвеской при положении деки над препятствием","Скольжение передней подвеской под прямым углом","Скольжение на хвосте","Обычный boardslide"],0],
+
+["Что называют late flip?",["Переворот доски, выполненный после основного щелчка в прыжке","Переворот до отрыва доски от земли","Прыжок без вращения","Разворот после приземления"],0],
+
+["Что такое dolphin flip?",["Переворот доски носом вниз через движение передней ноги","Обычный heelflip","Backside 180","Скольжение на носу"],0],
+
+["Что означает термин fakie bigspin?",["Bigspin, выполненный из fakie-движения","Bigspin в switch с места","Kickflip на 360°","Manual с разворотом"],0],
+
+["Что такое one-footed ollie?",["Ollie с одной ногой на доске во время прыжка","Ollie без щелчка","Прыжок без доски","Ollie с вращением на 360°"],0],
+
+["Что обычно подразумевают под handrail?",["Перила, используемые как препятствие для скольжений","Низкий бордюр","Часть скейтборда","Тип колёс"],0],
+
+["Что такое transition skating?",["Катание по изогнутым поверхностям и рампам","Только катание по ровному асфальту","Только уличные перила","Езда без трюков"],0],
+
+["Что важнее всего для стабильного сложного приземления?",["Контроль положения тела, баланс и своевременное выравнивание доски","Максимально выпрямленные ноги","Смотреть только на ноги","Перенести вес назад при любом трюке"],0]
+
+]
+
+};
+
+let currentLevel="beginner";
+let questions=[];
+let currentQuestion=0;
+let answers=[];
+
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function startTest(level){
+ currentLevel=level;
+ questions=quizzes[level];
+ currentQuestion=0;
+ answers=[];
+ document.getElementById("levelLabel").textContent=levelNames[level];
+ showScreen("quiz");
+ renderQuestion();
+}
+
+function renderQuestion(){
+ const q=questions[currentQuestion];
+
+ document.getElementById("counter").textContent=
+ `Вопрос ${currentQuestion+1} из ${questions.length}`;
+
+ document.getElementById("progressBar").style.width=
+ `${currentQuestion/questions.length*100}%`;
+
+ document.getElementById("question").textContent=q[0];
+
+ const box=document.getElementById("answers");
+ box.innerHTML="";
+
+ q[1].forEach((option,index)=>{
+  const button=document.createElement("button");
+  button.className="answer";
+  button.textContent=`${String.fromCharCode(65+index)}. ${option}`;
+  button.onclick=()=>selectAnswer(index);
+  box.appendChild(button);
+ });
+
+ const next=document.getElementById("nextButton");
+ next.disabled=true;
+ next.textContent=currentQuestion===questions.length-1
+ ? "Завершить тест"
+ : "Далее";
+}
+
+function selectAnswer(index){
+ answers[currentQuestion]=index;
+
+ document.querySelectorAll(".answer").forEach((button,i)=>{
+  button.classList.toggle("selected",i===index);
+  button.disabled=true;
+ });
+
+ document.getElementById("nextButton").disabled=false;
+}
+
+function nextQuestion(){
+ if(answers[currentQuestion]===undefined)return;
+
+ if(currentQuestion<questions.length-1){
+  currentQuestion++;
+  renderQuestion();
+ }else{
+  showResults();
+ }
+}
+
+function showResults(){
+
+ const correct=questions.reduce(
+  (sum,q,i)=>sum+(answers[i]===q[2]?1:0),0
+ );
+
+ const total=questions.length;
+ const wrong=total-correct;
+ const percentValue=Math.round(correct/total*100);
+
+ document.getElementById("percent").textContent=percentValue+"%";
+
+ document.getElementById("resultRing").style.background=
+ `conic-gradient(var(--accent) ${percentValue*3.6}deg,#333 0deg)`;
+
+ document.getElementById("correctCount").textContent=correct;
+ document.getElementById("wrongCount").textContent=wrong;
+
+ let rank,description;
+
+ if(percentValue>=90){
+  rank="Отличный результат";
+  description="Ты очень хорошо разбираешься в скейтбординге. Так держать!";
+ }else if(percentValue>=70){
+  rank="Крепкий результат";
+  description="У тебя хорошие знания, но есть ещё что прокачать.";
+ }else if(percentValue>=50){
+  rank="Неплохо";
+  description="Основы уже есть. Продолжай изучать трюки и скейт-культуру.";
+ }else{
+  rank="Есть куда расти";
+  description="Это только начало. Изучи ошибки и попробуй ещё раз.";
+ }
+
+ document.getElementById("rank").textContent=rank;
+ document.getElementById("resultDescription").textContent=description;
+
+ document.getElementById("resultTitle").textContent=
+ levelNames[currentLevel]+" — результат";
+
+ const review=document.getElementById("review");
+ review.innerHTML="";
+
+ questions.forEach((q,i)=>{
+
+  const isCorrect=answers[i]===q[2];
+  const item=document.createElement("div");
+
+  item.className="review-item "+(isCorrect?"good":"bad");
+
+  const heading=document.createElement("strong");
+  heading.textContent=`${i+1}. ${q[0]}`;
+  item.appendChild(heading);
+
+  const your=document.createElement("p");
+  your.textContent="Твой ответ: "+
+  (answers[i]===undefined?"Нет ответа":q[1][answers[i]]);
+
+  your.className=isCorrect?"correct":"wrong";
+  item.appendChild(your);
+
+  if(!isCorrect){
+   const right=document.createElement("p");
+   right.textContent="Правильный ответ: "+q[1][q[2]];
+   right.className="correct";
+   item.appendChild(right);
+  }
+
+  review.appendChild(item);
+ });
+
+ document.getElementById("progressBar").style.width="100%";
+
+ showScreen("results");
+}
+
+</script>
+</body>
+</html>
