@@ -102,6 +102,12 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
 .level,.panel{background:var(--panel);border:1px solid #333;border-radius:17px;padding:22px}
 .level{cursor:pointer;transition:.2s;text-align:left;color:var(--text)}
 .level:hover,.level:focus{border-color:var(--accent);box-shadow:0 0 22px #ff6a0022;transform:translateY(-3px);outline:none}
+ .level:active{
+ border-color:var(--accent);
+ background:linear-gradient(135deg,#3b1b08,#1b1b1b);
+ box-shadow:0 0 30px #ff6a00aa;
+ transform:scale(.97);
+ }
 .level h2{margin:0 0 10px;font-size:20px}
 .level p{color:var(--muted);line-height:1.5;margin:0;font-size:14px}
 .level .num{color:var(--accent);font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:12px}
