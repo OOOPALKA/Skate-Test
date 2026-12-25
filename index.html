@@ -328,6 +328,7 @@ let currentLevel="beginner";
 let questions=[];
 let currentQuestion=0;
 let answers=[];
+ let selectedAnswer = null;
 
 function showScreen(id){
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
@@ -342,7 +343,46 @@ function startTest(level){
  answers=[];
  document.getElementById("levelLabel").textContent=levelNames[level];
  showScreen("quiz");
- renderQuestion();
+ function renderQuestion(){
+ const q=questions[currentQuestion];
+
+ selectedAnswer=null;
+
+ document.getElementById("counter").textContent=
+ `Вопрос ${currentQuestion+1} из ${questions.length}`;
+
+ document.getElementById("progressBar").style.width=
+ `${currentQuestion/questions.length*100}%`;
+
+ document.getElementById("question").textContent=q[0];
+
+ const box=document.getElementById("answers");
+ box.innerHTML="";
+
+ const shuffledOptions=q[1]
+  .map((option,index)=>({
+   text:option,
+   originalIndex:index
+  }))
+  .sort(()=>Math.random()-0.5);
+
+ shuffledOptions.forEach((option,index)=>{
+  const button=document.createElement("button");
+  button.className="answer";
+  button.textContent=
+   `${String.fromCharCode(65+index)}. ${option.text}`;
+
+  button.onclick=()=>selectAnswer(option.originalIndex);
+
+  box.appendChild(button);
+ });
+
+ const next=document.getElementById("nextButton");
+ next.disabled=true;
+ next.textContent=currentQuestion===questions.length-1
+ ? "Завершить тест"
+ : "Далее";
+ }
 }
 
 function renderQuestion(){
@@ -413,6 +453,24 @@ function renderQuestion(){
 }
 
 function selectAnswer(index){
+ selectedAnswer=index;
+
+ const q=questions[currentQuestion];
+
+ document.querySelectorAll(".answer").forEach(button=>{
+  button.classList.remove("selected");
+ });
+
+ document.querySelectorAll(".answer").forEach(button=>{
+  const optionText=button.textContent.substring(3);
+
+  if(optionText===q[1][index]){
+   button.classList.add("selected");
+  }
+ });
+
+ document.getElementById("nextButton").disabled=false;
+}
  answers[currentQuestion]=index;
 
  document.querySelectorAll(".answer").forEach((button,i)=>{
